@@ -1,6 +1,7 @@
 import * as React from "react";
 import { BinaryField } from "@/components/background/BinaryField";
 import { BackToTop } from "./BackToTop";
+import { CustomCursor } from "./CustomCursor";
 import { PillNav } from "./PillNav";
 import { ScrollProgress } from "./ScrollProgress";
 
@@ -22,6 +23,7 @@ export function PublicShell({
         Skip to content
       </a>
       <BinaryField reducedEffects={reducedEffects} />
+      <CustomCursor disabled={reducedEffects} />
       <ScrollProgress />
       <PillNav />
       <main id="main-content" className="relative z-10 flex-1">

@@ -49,7 +49,6 @@ export function BinaryField({
 }: BinaryFieldProps) {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const glowRef = React.useRef<HTMLDivElement | null>(null);
-  const markerRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
     const canvas = canvasRef.current;
@@ -149,11 +148,6 @@ export function BinaryField({
         glowRef.current.style.transform = `translate3d(${x - effectiveRadius}px, ${y - effectiveRadius}px, 0)`;
         glowRef.current.style.width = `${effectiveRadius * 2}px`;
         glowRef.current.style.height = `${effectiveRadius * 2}px`;
-      }
-      if (markerRef.current) {
-        const showMarker = !prefersReduced && !isCoarse && visible;
-        markerRef.current.style.opacity = showMarker ? "1" : "0";
-        markerRef.current.style.transform = `translate3d(${x - 16}px, ${y - 16}px, 0)`;
       }
     };
 
@@ -333,12 +327,6 @@ export function BinaryField({
         }}
       />
       <canvas ref={canvasRef} className="block h-full w-full" />
-      <div
-        ref={markerRef}
-        className="absolute left-0 top-0 flex h-8 w-8 items-center justify-center rounded-full border border-silver/50 opacity-0 transition-opacity duration-200 will-change-transform"
-      >
-        <span className="h-1.5 w-1.5 rounded-full bg-green-dot shadow-[0_0_8px_#4CC38A]" />
-      </div>
     </div>
   );
 }
