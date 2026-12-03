@@ -37,9 +37,14 @@ yarn-error.log*
 # local uploaded media
 /storage/uploads
 
+# generated prisma client
+/src/generated/prisma
+
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/src/generated/prisma
