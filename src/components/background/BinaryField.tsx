@@ -10,10 +10,10 @@ export interface BinaryFieldProps {
   reducedEffects?: boolean;
 }
 
-const DIM_COLOR = "#151515";
+const DIM_COLOR = "#1a1a1a";
 const GREEN_DIGIT = [79, 143, 108] as const; // #4F8F6C
 const GREEN_BRIGHT = [127, 214, 164] as const; // #7FD6A4
-const DIM_RGB = [21, 21, 21] as const; // #151515
+const DIM_RGB = [26, 26, 26] as const; // #1a1a1a
 
 function mixRgb(
   a: readonly [number, number, number],
@@ -76,7 +76,7 @@ export function BinaryField({
     const offscreen = document.createElement("canvas");
     const offCtx = offscreen.getContext("2d");
 
-    const target = { x: width * 0.65, y: height * 0.4, active: false };
+    const target = { x: width * 0.68, y: height * 0.45, active: !isCoarse };
     const pos = { x: target.x, y: target.y };
 
     let rafId = 0;
@@ -322,7 +322,7 @@ export function BinaryField({
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
       <div
         ref={glowRef}

@@ -52,7 +52,7 @@ html {
 }
 
 body {
-  background-color: var(--bg);
+  background-color: transparent;
   color: var(--text);
   font-family: var(--font-sans);
   overflow-x: hidden;

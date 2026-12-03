@@ -24,7 +24,7 @@ export function PublicShell({
       <BinaryField reducedEffects={reducedEffects} />
       <ScrollProgress />
       <PillNav />
-      <main id="main-content" className="flex-1">
+      <main id="main-content" className="relative z-10 flex-1">
         {children}
       </main>
       <BackToTop />
