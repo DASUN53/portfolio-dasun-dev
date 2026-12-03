@@ -80,11 +80,11 @@ export function HeroSection({
   return (
     <section
       id="home"
-      className="relative mx-auto max-w-5xl px-6 pt-32 pb-20 sm:pt-40 sm:pb-28 scroll-mt-24"
+      className="relative mx-auto max-w-5xl px-6 pt-32 pb-0 sm:pt-40 scroll-mt-24"
     >
       <div className="relative flex gap-6 sm:gap-10">
         {/* Left glowing vertical line + 124px circular avatar */}
-        <div className="relative flex flex-col items-center shrink-0">
+        <div className="relative flex w-20 sm:w-[124px] flex-col items-center shrink-0">
           {/* Top vertical line segment */}
           <div
             aria-hidden="true"
@@ -110,15 +110,15 @@ export function HeroSection({
             </div>
           </motion.div>
 
-          {/* Continuing vertical glowing line downwards */}
+          {/* Continuing vertical glowing line downwards into About */}
           <div
             aria-hidden="true"
-            className="w-[1.5px] flex-1 bg-gradient-to-b from-silver/75 via-silver/40 to-silver/15 min-h-[140px]"
+            className="w-[1.5px] flex-1 bg-gradient-to-b from-silver/75 via-silver/55 to-silver/50 min-h-[120px]"
           />
         </div>
 
         {/* Hero Main Content */}
-        <div className="flex-1 pt-2">
+        <div className="flex-1 pt-2 pb-12 sm:pb-16">
           {/* Code-style mono label */}
           <motion.p
             initial={prefersReduced ? false : { opacity: 0, y: 10 }}
