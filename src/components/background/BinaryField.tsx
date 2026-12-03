@@ -78,6 +78,18 @@ export function BinaryField({
     const target = { x: width * 0.68, y: height * 0.45, active: !isCoarse };
     const pos = { x: target.x, y: target.y };
 
+    interface ClickParticle {
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      char: "0" | "1";
+      bright: boolean;
+      bornAt: number;
+      life: number;
+    }
+    const burstParticles: ClickParticle[] = [];
+
     let rafId = 0;
     let isHidden = document.hidden;
     let resizeTimer: number | null = null;
@@ -171,6 +183,13 @@ export function BinaryField({
         pos.y += (target.y - pos.y) * 0.08;
       }
 
+      // Prune expired burst particles
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        if (now - burstParticles[i].bornAt >= burstParticles[i].life) {
+          burstParticles.splice(i, 1);
+        }
+      }
+
       const effectiveRadius = isCoarse ? radius * 0.72 : radius;
       const radiusSq = effectiveRadius * effectiveRadius;
       const parallaxOffset = ((scrollY * 0.15) % cellHeight + cellHeight) % cellHeight;
@@ -217,7 +236,6 @@ export function BinaryField({
             ctx.fillStyle = mixRgb(DIM_RGB, GREEN_DIGIT, falloff);
           }
 
-          // Clear dim cell before drawing brightened digit so alpha/anti-aliasing stays crisp
           ctx.clearRect(
             c * cellWidth,
             r * cellHeight - parallaxOffset,
@@ -228,18 +246,39 @@ export function BinaryField({
         }
       }
 
+      // Draw small click-burst binary particles that drift outward and fade away
+      for (const p of burstParticles) {
+        const t = (now - p.bornAt) / p.life;
+        const easeOut = 1 - Math.pow(1 - t, 3);
+        const px = p.x + p.vx * easeOut;
+        const py = p.y + p.vy * easeOut;
+        const alpha = Math.max(0, 1 - Math.pow(t, 1.4));
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = p.bright ? "#7FD6A4" : "#4F8F6C";
+        ctx.fillText(p.char, px, py);
+        ctx.restore();
+      }
+
       updateOverlays(pos.x, pos.y, isCoarse || target.active);
 
       const settled =
         !isCoarse &&
+        burstParticles.length === 0 &&
         Math.abs(target.x - pos.x) < 0.25 &&
         Math.abs(target.y - pos.y) < 0.25 &&
         Math.abs(scrollY - lastDrawnScroll) < 0.1;
 
       lastDrawnScroll = scrollY;
 
-      // Keep running if pointer is moving, touch Lissajous is active, or bright digits are inside radius
-      if (!settled || isCoarse || target.active || anyFlipped) {
+      // Keep running if pointer is moving, burst particles exist, touch Lissajous is active, or bright digits are inside radius
+      if (
+        !settled ||
+        isCoarse ||
+        target.active ||
+        anyFlipped ||
+        burstParticles.length > 0
+      ) {
         rafId = window.requestAnimationFrame(renderFrame);
       }
     };
@@ -255,6 +294,40 @@ export function BinaryField({
       target.x = e.clientX;
       target.y = e.clientY;
       target.active = true;
+      scheduleFrame();
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (prefersReduced) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (
+        e.target instanceof Element &&
+        e.target.closest('a, button, input, textarea, select, [role="button"]')
+      ) {
+        return;
+      }
+
+      // Cap active burst particles so rapid clicking stays lightweight
+      if (burstParticles.length > 48) {
+        burstParticles.splice(0, burstParticles.length - 36);
+      }
+
+      const now = performance.now();
+      const count = 12;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 42 + Math.random() * 68;
+        burstParticles.push({
+          x: e.clientX,
+          y: e.clientY,
+          vx: Math.cos(angle) * dist,
+          vy: Math.sin(angle) * dist,
+          char: Math.random() > 0.5 ? "1" : "0",
+          bright: i % 3 === 0,
+          bornAt: now,
+          life: 550 + Math.random() * 250,
+        });
+      }
       scheduleFrame();
     };
 
@@ -295,6 +368,7 @@ export function BinaryField({
     scheduleFrame();
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVisibilityChange);
@@ -305,6 +379,7 @@ export function BinaryField({
       if (rafId) window.cancelAnimationFrame(rafId);
       if (resizeTimer) window.clearTimeout(resizeTimer);
       window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibilityChange);
