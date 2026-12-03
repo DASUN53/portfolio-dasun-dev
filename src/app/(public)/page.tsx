@@ -26,7 +26,7 @@ export default async function HomePage() {
           "Software Engineering undergraduate at Sabaragamuwa University of Sri Lanka, building full-stack software and exploring DevOps and cloud engineering."
         }
         githubUrl={profile?.github ?? "https://github.com/yourusername"}
-        avatarUrl={profile?.avatarMedia?.url ?? "/images/avatar-placeholder.svg"}
+        avatarUrl={profile?.avatarMedia?.url ?? "/images/avatar.png"}
         openToWork={profile?.openToWork ?? true}
         openToWorkText={
           profile?.openToWorkText ?? "Open to internships & collaborations"

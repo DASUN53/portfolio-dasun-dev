@@ -3,7 +3,8 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { X } from "lucide-react";
 
 export interface HeroSectionProps {
   fullName: string;
@@ -30,9 +31,24 @@ export function HeroSection({
   openToWorkText,
 }: HeroSectionProps) {
   const prefersReduced = useReducedMotion();
+  const [photoOpen, setPhotoOpen] = React.useState(false);
   const [typedCount, setTypedCount] = React.useState<number>(
     prefersReduced ? FULL_TEXT.length : 0
   );
+
+  React.useEffect(() => {
+    if (!photoOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPhotoOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [photoOpen]);
 
   // Typewriter effect on first load (~40ms per character, once, no loop)
   React.useEffect(() => {
@@ -91,12 +107,15 @@ export function HeroSection({
             className="h-10 w-[1.5px] bg-gradient-to-b from-transparent to-silver/70"
           />
 
-          {/* 124px Circular Avatar */}
-          <motion.div
+          {/* 124px Circular Avatar (click to enlarge) */}
+          <motion.button
+            type="button"
+            aria-label={`Enlarge ${fullName} profile photo`}
+            onClick={() => setPhotoOpen(true)}
             initial={prefersReduced ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="relative h-20 w-20 sm:h-[124px] sm:w-[124px] rounded-full border-2 border-silver/80 bg-surface p-0.5 shadow-[0_0_26px_rgba(191,196,206,0.3)]"
+            className="group relative h-20 w-20 sm:h-[124px] sm:w-[124px] rounded-full border-2 border-silver/80 bg-surface p-0.5 shadow-[0_0_26px_rgba(191,196,206,0.3)] transition-all duration-300 hover:scale-[1.04] hover:border-white hover:shadow-[0_0_34px_rgba(191,196,206,0.48)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-silver cursor-pointer"
           >
             <div className="relative h-full w-full overflow-hidden rounded-full bg-elevated">
               <Image
@@ -104,11 +123,11 @@ export function HeroSection({
                 alt={`${fullName} avatar`}
                 fill
                 sizes="(max-width: 640px) 80px, 124px"
-                className="object-cover"
+                className="object-cover transition-transform duration-300 group-hover:scale-105"
                 priority
               />
             </div>
-          </motion.div>
+          </motion.button>
 
           {/* Continuing vertical glowing line downwards into About */}
           <div
@@ -228,6 +247,54 @@ export function HeroSection({
           ) : null}
         </div>
       </div>
+      {/* Enlarged Circular Avatar Lightbox */}
+      <AnimatePresence>
+        {photoOpen ? (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${fullName} profile photo`}
+            className="fixed inset-0 z-50 flex items-center justify-center p-6"
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              onClick={() => setPhotoOpen(false)}
+              className="fixed inset-0 bg-black/75 backdrop-blur-md"
+            />
+            <motion.div
+              initial={prefersReduced ? false : { opacity: 0, scale: 0.85 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={prefersReduced ? undefined : { opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 flex flex-col items-center"
+            >
+              <button
+                type="button"
+                aria-label="Close photo preview"
+                onClick={() => setPhotoOpen(false)}
+                className="mb-4 flex h-10 w-10 items-center justify-center rounded-full border border-border-strong bg-surface/90 text-text-2 transition-colors hover:border-silver hover:text-text cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+              <div className="relative h-64 w-64 sm:h-80 sm:w-80 rounded-full border-2 border-silver/90 bg-surface p-1 shadow-[0_0_50px_rgba(191,196,206,0.35)]">
+                <div className="relative h-full w-full overflow-hidden rounded-full bg-elevated">
+                  <Image
+                    src={avatarUrl}
+                    alt={`${fullName} profile photo`}
+                    fill
+                    sizes="(max-width: 640px) 256px, 320px"
+                    className="object-cover"
+                    priority
+                  />
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        ) : null}
+      </AnimatePresence>
     </section>
   );
 }
