@@ -45,6 +45,13 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  serverExternalPackages: [
+    "pg",
+    "@prisma/adapter-pg",
+    "@node-rs/argon2",
+    "sharp",
+    "pino",
+  ],
   experimental: {
     agentFeedback: true,
   },

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+
+export const instant = false;
 import { unstable_cache } from "next/cache";
 import { ArrowLeft } from "lucide-react";
 import { JourneyCatalog } from "@/components/public/JourneyCatalog";
