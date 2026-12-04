@@ -1,6 +1,10 @@
 import { unstable_cache } from "next/cache";
 import { AboutSection } from "@/components/sections/AboutSection";
 import {
+  BlogsSection,
+  type BlogSummaryItem,
+} from "@/components/sections/BlogsSection";
+import {
   EducationSection,
   type EducationItem,
 } from "@/components/sections/EducationSection";
@@ -22,6 +26,7 @@ import {
   getRecentActivity,
   type RecentActivityItem,
 } from "@/lib/repositories/activity";
+import { getFeaturedAndRecentBlogs } from "@/lib/repositories/blogs";
 import { listEducations } from "@/lib/repositories/education";
 import { listPublicJourney } from "@/lib/repositories/journey";
 import { getPublicProfile } from "@/lib/repositories/profile";
@@ -328,6 +333,67 @@ const DEFAULT_JOURNEY: JourneyData = {
   ],
 };
 
+const DEFAULT_FEATURED_BLOG: BlogSummaryItem = {
+  id: "blog-feat-1",
+  slug: "docker-layers-explained-simply",
+  title: "Docker layers explained simply",
+  excerpt:
+    "Why image size and the build cache matter, and how to structure a Dockerfile so deploys stay fast.",
+  categoryName: "DEVOPS",
+  categorySlug: "devops",
+  coverUrl: null,
+  coverAlt: null,
+  readingMinutes: 6,
+  publishedAt: "2026-12-01T00:00:00.000Z",
+  featured: true,
+  tags: [],
+};
+
+const DEFAULT_RECENT_BLOGS: BlogSummaryItem[] = [
+  {
+    id: "blog-rec-1",
+    slug: "cloud-cost-basics-for-student-projects",
+    title: "What I learned from my first cloud deployment",
+    excerpt: "Notes on regions, IAM and keeping costs low.",
+    categoryName: "CLOUD",
+    categorySlug: "cloud",
+    coverUrl: null,
+    coverAlt: null,
+    readingMinutes: 5,
+    publishedAt: "2026-11-10T00:00:00.000Z",
+    featured: false,
+    tags: [],
+  },
+  {
+    id: "blog-rec-2",
+    slug: "zero-to-cicd-with-github-actions",
+    title: "A simple pipeline with GitHub Actions",
+    excerpt: "Lint, test and deploy on every push.",
+    categoryName: "CI/CD",
+    categorySlug: "devops",
+    coverUrl: null,
+    coverAlt: null,
+    readingMinutes: 7,
+    publishedAt: "2026-10-15T00:00:00.000Z",
+    featured: false,
+    tags: [],
+  },
+  {
+    id: "blog-rec-3",
+    slug: "balancing-university-labs-and-side-projects",
+    title: "Lessons from my first hackathon",
+    excerpt: "Scoping, teamwork and shipping in 24 hours.",
+    categoryName: "CAREER",
+    categorySlug: "student-life",
+    coverUrl: null,
+    coverAlt: null,
+    readingMinutes: 4,
+    publishedAt: "2026-09-20T00:00:00.000Z",
+    featured: false,
+    tags: [],
+  },
+];
+
 const getCachedRecentActivity = unstable_cache(
   async () => getRecentActivity(6),
   ["home-recent-activity"],
@@ -352,6 +418,12 @@ const getCachedJourney = unstable_cache(
   { tags: [CACHE_TAGS.journey], revalidate: 60 }
 );
 
+const getCachedHomeBlogs = unstable_cache(
+  async () => getFeaturedAndRecentBlogs(),
+  ["home-blogs"],
+  { tags: [CACHE_TAGS.blogs], revalidate: 60 }
+);
+
 export default async function HomePage() {
   let profile = null;
   let educations: EducationItem[] = [];
@@ -359,15 +431,18 @@ export default async function HomePage() {
   let skillCategories: SkillCategoryItem[] = [];
   let featuredProjects: ProjectSummaryItem[] = [];
   let journeyData: JourneyData | null = null;
+  let featuredBlog: BlogSummaryItem | null = null;
+  let recentBlogs: BlogSummaryItem[] = [];
 
   try {
-    const [p, edu, act, sk, proj, jrny] = await Promise.all([
+    const [p, edu, act, sk, proj, jrny, blg] = await Promise.all([
       getPublicProfile(),
       listEducations(),
       getCachedRecentActivity(),
       getCachedSkills(),
       getCachedFeaturedProjects(),
       getCachedJourney(),
+      getCachedHomeBlogs(),
     ]);
     profile = p;
     educations = edu;
@@ -434,6 +509,40 @@ export default async function HomePage() {
         })),
       };
     }
+
+    if (blg.featured) {
+      featuredBlog = {
+        id: blg.featured.id,
+        slug: blg.featured.slug,
+        title: blg.featured.title,
+        excerpt: blg.featured.excerpt,
+        categoryName: blg.featured.category.name,
+        categorySlug: blg.featured.category.slug,
+        coverUrl: blg.featured.coverMedia?.url ?? null,
+        coverAlt: blg.featured.coverMedia?.alt ?? null,
+        readingMinutes: blg.featured.readingMinutes,
+        publishedAt: blg.featured.publishedAt
+          ? blg.featured.publishedAt.toISOString()
+          : null,
+        featured: blg.featured.featured,
+        tags: blg.featured.tags.map((t) => ({ name: t.tag.name, slug: t.tag.slug })),
+      };
+    }
+
+    recentBlogs = blg.recent.map((post) => ({
+      id: post.id,
+      slug: post.slug,
+      title: post.title,
+      excerpt: post.excerpt,
+      categoryName: post.category.name,
+      categorySlug: post.category.slug,
+      coverUrl: post.coverMedia?.url ?? null,
+      coverAlt: post.coverMedia?.alt ?? null,
+      readingMinutes: post.readingMinutes,
+      publishedAt: post.publishedAt ? post.publishedAt.toISOString() : null,
+      featured: post.featured,
+      tags: post.tags.map((t) => ({ name: t.tag.name, slug: t.tag.slug })),
+    }));
   } catch {
     profile = null;
     educations = [];
@@ -441,6 +550,8 @@ export default async function HomePage() {
     skillCategories = [];
     featuredProjects = [];
     journeyData = null;
+    featuredBlog = null;
+    recentBlogs = [];
   }
 
   return (
@@ -487,6 +598,10 @@ export default async function HomePage() {
         }
       />
       <JourneySection data={journeyData ?? DEFAULT_JOURNEY} />
+      <BlogsSection
+        featured={featuredBlog ?? DEFAULT_FEATURED_BLOG}
+        recent={recentBlogs.length > 0 ? recentBlogs : DEFAULT_RECENT_BLOGS}
+      />
     </>
   );
 }
