@@ -1,4 +1,6 @@
 import { EducationManager } from "@/components/admin/EducationManager";
+
+export const instant = false;
 import { listEducations } from "@/lib/repositories/education";
 
 export default async function AdminEducationPage() {

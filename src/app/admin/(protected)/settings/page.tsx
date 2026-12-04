@@ -1,4 +1,6 @@
 import { SettingsManager } from "@/components/admin/SettingsManager";
+
+export const instant = false;
 import { getSiteSetting } from "@/lib/repositories/settings";
 
 export default async function AdminSettingsPage() {

@@ -1,4 +1,6 @@
 import { JourneyCrudManager } from "@/components/admin/JourneyCrudManager";
+
+export const instant = false;
 import { db } from "@/lib/db";
 
 export default async function AdminCertificationsPage() {

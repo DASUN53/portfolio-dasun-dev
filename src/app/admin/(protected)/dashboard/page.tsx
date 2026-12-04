@@ -1,4 +1,6 @@
 import Link from "next/link";
+
+export const instant = false;
 import { Card, StatusBadge } from "@/components/ui";
 import { db } from "@/lib/db";
 

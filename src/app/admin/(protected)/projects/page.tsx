@@ -1,4 +1,6 @@
 import { ProjectsManager } from "@/components/admin/ProjectsManager";
+
+export const instant = false;
 import { listAdminProjects } from "@/lib/repositories/projects";
 
 export default async function AdminProjectsPage() {

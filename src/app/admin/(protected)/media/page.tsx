@@ -1,4 +1,6 @@
 import { MediaLibraryManager } from "@/components/admin/MediaLibraryManager";
+
+export const instant = false;
 import { listMedia } from "@/lib/repositories/media";
 
 export default async function AdminMediaPage() {

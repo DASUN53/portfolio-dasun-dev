@@ -1,4 +1,6 @@
 import { SkillsManager } from "@/components/admin/SkillsManager";
+
+export const instant = false;
 import { listSkillCategoriesWithSkills } from "@/lib/repositories/skills";
 
 export default async function AdminSkillsPage() {

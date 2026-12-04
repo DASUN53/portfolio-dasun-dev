@@ -1,4 +1,6 @@
 import { ProfileEditor } from "@/components/admin/ProfileEditor";
+
+export const instant = false;
 import { getPublicProfile } from "@/lib/repositories/profile";
 
 export default async function AdminProfilePage() {

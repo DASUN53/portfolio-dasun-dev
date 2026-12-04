@@ -1,4 +1,6 @@
 import { MessagesManager } from "@/components/admin/MessagesManager";
+
+export const instant = false;
 import { listContactMessages } from "@/lib/repositories/messages";
 
 export default async function AdminMessagesPage() {

@@ -42,7 +42,7 @@ export function Footer() {
         </nav>
 
         <div className="flex items-center gap-3 font-mono text-xs text-text-2">
-          <span>© {year ?? ""}</span>
+          <span suppressHydrationWarning>{year ? `© ${year}` : "©"}</span>
           <span>·</span>
           <button
             type="button"

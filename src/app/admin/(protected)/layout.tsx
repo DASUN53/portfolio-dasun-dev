@@ -1,4 +1,6 @@
 import * as React from "react";
+
+export const instant = false;
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ToastProvider } from "@/components/ui";

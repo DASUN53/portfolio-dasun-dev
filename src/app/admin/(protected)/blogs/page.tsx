@@ -1,4 +1,6 @@
 import { BlogsManager } from "@/components/admin/BlogsManager";
+
+export const instant = false;
 import { db } from "@/lib/db";
 
 export default async function AdminBlogsPage() {

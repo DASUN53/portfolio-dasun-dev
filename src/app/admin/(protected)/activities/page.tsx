@@ -1,4 +1,6 @@
 import Link from "next/link";
+
+export const instant = false;
 import { Card } from "@/components/ui";
 import { getRecentActivity } from "@/lib/repositories/activity";
 
