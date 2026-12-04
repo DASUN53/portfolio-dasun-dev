@@ -7,11 +7,16 @@ import {
 import { HeroSection } from "@/components/sections/HeroSection";
 import { RecentActivitySection } from "@/components/sections/RecentActivitySection";
 import {
+  SkillsSection,
+  type SkillCategoryItem,
+} from "@/components/sections/SkillsSection";
+import {
   getRecentActivity,
   type RecentActivityItem,
 } from "@/lib/repositories/activity";
 import { listEducations } from "@/lib/repositories/education";
 import { getPublicProfile } from "@/lib/repositories/profile";
+import { listSkillCategoriesWithSkills } from "@/lib/repositories/skills";
 import { CACHE_TAGS } from "@/lib/services/cache";
 
 const DEFAULT_ABOUT_PARAGRAPHS = [
@@ -117,27 +122,101 @@ const DEFAULT_RECENT_ACTIVITY: RecentActivityItem[] = [
   },
 ];
 
+const DEFAULT_SKILL_CATEGORIES: SkillCategoryItem[] = [
+  {
+    id: "cat-1",
+    name: "LANGUAGES",
+    skills: [
+      { id: "s1", name: "JavaScript", isLearning: false },
+      { id: "s2", name: "TypeScript", isLearning: false },
+      { id: "s3", name: "Python", isLearning: false },
+      { id: "s4", name: "Java", isLearning: false },
+      { id: "s5", name: "SQL", isLearning: false },
+    ],
+  },
+  {
+    id: "cat-2",
+    name: "FRONTEND",
+    skills: [
+      { id: "s6", name: "React", isLearning: false },
+      { id: "s7", name: "Next.js", isLearning: false },
+      { id: "s8", name: "Tailwind CSS", isLearning: false },
+    ],
+  },
+  {
+    id: "cat-3",
+    name: "BACKEND",
+    skills: [
+      { id: "s9", name: "Node.js", isLearning: false },
+      { id: "s10", name: "REST APIs", isLearning: false },
+    ],
+  },
+  {
+    id: "cat-4",
+    name: "DEVOPS",
+    skills: [
+      { id: "s11", name: "Docker", isLearning: false },
+      { id: "s12", name: "GitHub Actions", isLearning: false },
+      { id: "s13", name: "Linux", isLearning: false },
+    ],
+  },
+  {
+    id: "cat-5",
+    name: "CLOUD",
+    skills: [
+      { id: "s14", name: "AWS", isLearning: true },
+      { id: "s15", name: "Terraform", isLearning: true },
+    ],
+  },
+  {
+    id: "cat-6",
+    name: "DATABASES",
+    skills: [
+      { id: "s16", name: "PostgreSQL", isLearning: false },
+      { id: "s17", name: "MongoDB", isLearning: false },
+    ],
+  },
+  {
+    id: "cat-7",
+    name: "TOOLS",
+    skills: [
+      { id: "s18", name: "Git", isLearning: false },
+      { id: "s19", name: "VS Code", isLearning: false },
+      { id: "s20", name: "Figma", isLearning: false },
+    ],
+  },
+];
+
 const getCachedRecentActivity = unstable_cache(
   async () => getRecentActivity(6),
   ["home-recent-activity"],
   { tags: [CACHE_TAGS.activity], revalidate: 60 }
 );
 
+const getCachedSkills = unstable_cache(
+  async () => listSkillCategoriesWithSkills(),
+  ["home-skills"],
+  { tags: [CACHE_TAGS.skills], revalidate: 60 }
+);
+
 export default async function HomePage() {
   let profile = null;
   let educations: EducationItem[] = [];
   let recentActivity: RecentActivityItem[] = [];
+  let skillCategories: SkillCategoryItem[] = [];
 
   try {
-    [profile, educations, recentActivity] = await Promise.all([
+    [profile, educations, recentActivity, skillCategories] = await Promise.all([
       getPublicProfile(),
       listEducations(),
       getCachedRecentActivity(),
+      getCachedSkills(),
     ]);
   } catch {
     profile = null;
     educations = [];
     recentActivity = [];
+    skillCategories = [];
   }
 
   return (
@@ -169,6 +248,13 @@ export default async function HomePage() {
       <RecentActivitySection
         initialItems={
           recentActivity.length > 0 ? recentActivity : DEFAULT_RECENT_ACTIVITY
+        }
+      />
+      <SkillsSection
+        categories={
+          skillCategories.length > 0
+            ? skillCategories
+            : DEFAULT_SKILL_CATEGORIES
         }
       />
     </>

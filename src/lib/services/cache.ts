@@ -2,6 +2,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 
 export const CACHE_TAGS = {
   profile: "profile",
+  skills: "skills",
   projects: "projects",
   blogs: "blogs",
   journey: "journey",
