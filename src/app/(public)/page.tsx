@@ -4,6 +4,7 @@ import {
   BlogsSection,
   type BlogSummaryItem,
 } from "@/components/sections/BlogsSection";
+import { ContactSection } from "@/components/sections/ContactSection";
 import {
   EducationSection,
   type EducationItem,
@@ -601,6 +602,11 @@ export default async function HomePage() {
       <BlogsSection
         featured={featuredBlog ?? DEFAULT_FEATURED_BLOG}
         recent={recentBlogs.length > 0 ? recentBlogs : DEFAULT_RECENT_BLOGS}
+      />
+      <ContactSection
+        email={profile?.email ?? "hello@yourdomain.dev"}
+        githubUrl={profile?.github ?? "https://github.com/yourusername"}
+        linkedinUrl={profile?.linkedin ?? "https://linkedin.com/in/yourusername"}
       />
     </>
   );

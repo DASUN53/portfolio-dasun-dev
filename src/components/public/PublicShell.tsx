@@ -2,6 +2,7 @@ import * as React from "react";
 import { BinaryField } from "@/components/background/BinaryField";
 import { BackToTop } from "./BackToTop";
 import { CustomCursor } from "./CustomCursor";
+import { Footer } from "./Footer";
 import { PillNav } from "./PillNav";
 import { ScrollProgress } from "./ScrollProgress";
 
@@ -29,6 +30,7 @@ export function PublicShell({
       <main id="main-content" className="relative z-10 flex-1">
         {children}
       </main>
+      <Footer />
       <BackToTop />
     </div>
   );
