@@ -6,6 +6,10 @@ import {
 } from "@/components/sections/EducationSection";
 import { HeroSection } from "@/components/sections/HeroSection";
 import {
+  JourneySection,
+  type JourneyData,
+} from "@/components/sections/JourneySection";
+import {
   ProjectsSection,
   type ProjectSummaryItem,
 } from "@/components/sections/ProjectsSection";
@@ -19,6 +23,7 @@ import {
   type RecentActivityItem,
 } from "@/lib/repositories/activity";
 import { listEducations } from "@/lib/repositories/education";
+import { listPublicJourney } from "@/lib/repositories/journey";
 import { getPublicProfile } from "@/lib/repositories/profile";
 import { listFeaturedProjects } from "@/lib/repositories/projects";
 import { listSkillCategoriesWithSkills } from "@/lib/repositories/skills";
@@ -232,6 +237,97 @@ const DEFAULT_PROJECTS: ProjectSummaryItem[] = [
   },
 ];
 
+const DEFAULT_JOURNEY: JourneyData = {
+  achievements: [
+    {
+      id: "ach-1",
+      slug: "hackathon-finalist",
+      title: "Hackathon finalist",
+      organization: "Organizer name",
+      date: "2026-08-12T00:00:00.000Z",
+      description: "Working prototype shipped in 24 hours with a team.",
+      awardDetails: "Top 5 Finalist",
+      imageUrl: null,
+    },
+    {
+      id: "ach-2",
+      slug: "award-title",
+      title: "[Award title]",
+      organization: "[Organization]",
+      date: "2026-05-01T00:00:00.000Z",
+      description: "Placeholder achievement entry.",
+      awardDetails: null,
+      imageUrl: null,
+    },
+  ],
+  certifications: [
+    {
+      id: "cert-1",
+      slug: "cloud-practitioner-foundations",
+      name: "Cloud Practitioner foundations",
+      issuer: "Issuer",
+      issueDate: "2026-10-10T00:00:00.000Z",
+      expiryDate: null,
+      credentialUrl: "https://aws.amazon.com/verification",
+      imageUrl: null,
+    },
+    {
+      id: "cert-2",
+      slug: "certification-placeholder",
+      name: "[Certification]",
+      issuer: "[Issuer]",
+      issueDate: "2026-04-01T00:00:00.000Z",
+      expiryDate: null,
+      credentialUrl: "https://example.com",
+      imageUrl: null,
+    },
+  ],
+  workshops: [
+    {
+      id: "work-1",
+      slug: "kubernetes-fundamentals",
+      name: "Kubernetes fundamentals",
+      organizer: "Organizer",
+      date: "2026-09-18T00:00:00.000Z",
+      location: "Colombo",
+      topics: ["Pods", "Services", "Deployments"],
+      imageUrl: null,
+    },
+    {
+      id: "work-2",
+      slug: "workshop-placeholder",
+      name: "[Workshop]",
+      organizer: "[Organizer]",
+      date: "2026-03-01T00:00:00.000Z",
+      location: "Sri Lanka",
+      topics: ["Docker", "CI/CD"],
+      imageUrl: null,
+    },
+  ],
+  volunteerings: [
+    {
+      id: "vol-1",
+      slug: "tech-event-committee",
+      activity: "Tech event committee",
+      organization: "SUSL FOSS",
+      role: "logistics",
+      date: "2026-07-05T00:00:00.000Z",
+      description: "Logistics and registration for a campus event.",
+      imageUrl: null,
+    },
+    {
+      id: "vol-2",
+      slug: "activity-placeholder",
+      activity: "[Activity]",
+      organization: "[Organization]",
+      role: "Volunteer",
+      date: "2026-02-01T00:00:00.000Z",
+      description: "Community volunteering placeholder.",
+      imageUrl: null,
+    },
+  ],
+};
+
 const getCachedRecentActivity = unstable_cache(
   async () => getRecentActivity(6),
   ["home-recent-activity"],
@@ -250,20 +346,28 @@ const getCachedFeaturedProjects = unstable_cache(
   { tags: [CACHE_TAGS.projects], revalidate: 60 }
 );
 
+const getCachedJourney = unstable_cache(
+  async () => listPublicJourney(),
+  ["home-journey"],
+  { tags: [CACHE_TAGS.journey], revalidate: 60 }
+);
+
 export default async function HomePage() {
   let profile = null;
   let educations: EducationItem[] = [];
   let recentActivity: RecentActivityItem[] = [];
   let skillCategories: SkillCategoryItem[] = [];
   let featuredProjects: ProjectSummaryItem[] = [];
+  let journeyData: JourneyData | null = null;
 
   try {
-    const [p, edu, act, sk, proj] = await Promise.all([
+    const [p, edu, act, sk, proj, jrny] = await Promise.all([
       getPublicProfile(),
       listEducations(),
       getCachedRecentActivity(),
       getCachedSkills(),
       getCachedFeaturedProjects(),
+      getCachedJourney(),
     ]);
     profile = p;
     educations = edu;
@@ -281,12 +385,62 @@ export default async function HomePage() {
       coverAlt: item.coverMedia?.alt ?? null,
       techs: item.techs.map((t) => t.name),
     }));
+    const hasAnyJourney =
+      jrny.achievements.length > 0 ||
+      jrny.certifications.length > 0 ||
+      jrny.workshops.length > 0 ||
+      jrny.volunteerings.length > 0;
+    if (hasAnyJourney) {
+      journeyData = {
+        achievements: jrny.achievements.map((a) => ({
+          id: a.id,
+          slug: a.slug,
+          title: a.title,
+          organization: a.organization,
+          date: a.date.toISOString(),
+          description: a.description,
+          awardDetails: a.awardDetails,
+          imageUrl: a.imageMedia?.url ?? null,
+        })),
+        certifications: jrny.certifications.map((c) => ({
+          id: c.id,
+          slug: c.slug,
+          name: c.name,
+          issuer: c.issuer,
+          issueDate: c.issueDate.toISOString(),
+          expiryDate: c.expiryDate ? c.expiryDate.toISOString() : null,
+          credentialUrl: c.credentialUrl,
+          imageUrl: c.imageMedia?.url ?? null,
+        })),
+        workshops: jrny.workshops.map((w) => ({
+          id: w.id,
+          slug: w.slug,
+          name: w.name,
+          organizer: w.organizer,
+          date: w.date.toISOString(),
+          location: w.location,
+          topics: w.topics,
+          imageUrl: w.images[0]?.media.url ?? null,
+        })),
+        volunteerings: jrny.volunteerings.map((v) => ({
+          id: v.id,
+          slug: v.slug,
+          activity: v.activity,
+          organization: v.organization,
+          role: v.role,
+          date: v.date.toISOString(),
+          description: v.description,
+          imageUrl: v.images[0]?.media.url ?? null,
+        })),
+      };
+    }
   } catch {
     profile = null;
     educations = [];
     recentActivity = [];
     skillCategories = [];
     featuredProjects = [];
+    journeyData = null;
   }
 
   return (
@@ -332,6 +486,7 @@ export default async function HomePage() {
           featuredProjects.length > 0 ? featuredProjects : DEFAULT_PROJECTS
         }
       />
+      <JourneySection data={journeyData ?? DEFAULT_JOURNEY} />
     </>
   );
 }
