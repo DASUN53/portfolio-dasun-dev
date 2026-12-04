@@ -89,3 +89,53 @@ body {
 .thin-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #bfc4ce;
 }
+
+@keyframes bot-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes bot-blink {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes bot-wave {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-18deg);
+  }
+  75% {
+    transform: rotate(12deg);
+  }
+}
+
+.bot-float {
+  animation: bot-float 3.2s ease-in-out infinite;
+}
+
+.bot-blink {
+  animation: bot-blink 4.5s ease-in-out infinite;
+}
+
+.bot-wave {
+  animation: bot-wave 0.7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bot-float,
+  .bot-blink,
+  .bot-wave {
+    animation: none;
+  }
+}

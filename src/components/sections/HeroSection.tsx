@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { X } from "lucide-react";
+import { PetBot } from "@/components/bot/PetBot";
 
 export interface HeroSectionProps {
   fullName: string;
@@ -31,6 +32,7 @@ export function HeroSection({
   openToWorkText,
 }: HeroSectionProps) {
   const prefersReduced = useReducedMotion();
+  const buttonsRef = React.useRef<HTMLDivElement | null>(null);
   const [photoOpen, setPhotoOpen] = React.useState(false);
   const [typedCount, setTypedCount] = React.useState<number>(
     prefersReduced ? FULL_TEXT.length : 0
@@ -186,7 +188,8 @@ export function HeroSection({
           </motion.p>
 
           {/* Action Buttons with 80ms stagger */}
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div ref={buttonsRef} className="relative mt-7 flex flex-wrap items-center gap-3">
+            <PetBot containerRef={buttonsRef} />
             <motion.div
               initial={prefersReduced ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
