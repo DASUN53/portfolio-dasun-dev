@@ -5,6 +5,10 @@ import {
   type EducationItem,
 } from "@/components/sections/EducationSection";
 import { HeroSection } from "@/components/sections/HeroSection";
+import {
+  ProjectsSection,
+  type ProjectSummaryItem,
+} from "@/components/sections/ProjectsSection";
 import { RecentActivitySection } from "@/components/sections/RecentActivitySection";
 import {
   SkillsSection,
@@ -16,6 +20,7 @@ import {
 } from "@/lib/repositories/activity";
 import { listEducations } from "@/lib/repositories/education";
 import { getPublicProfile } from "@/lib/repositories/profile";
+import { listFeaturedProjects } from "@/lib/repositories/projects";
 import { listSkillCategoriesWithSkills } from "@/lib/repositories/skills";
 import { CACHE_TAGS } from "@/lib/services/cache";
 
@@ -187,6 +192,46 @@ const DEFAULT_SKILL_CATEGORIES: SkillCategoryItem[] = [
   },
 ];
 
+const DEFAULT_PROJECTS: ProjectSummaryItem[] = [
+  {
+    id: "proj-1",
+    slug: "certifyme",
+    title: "CertifyMe",
+    summary:
+      "Verified digital credential platform, built as a DHack Round 01 competition submission.",
+    category: "FULLSTACK",
+    repoUrl: "https://github.com/yourusername/certifyme",
+    liveUrl: null,
+    coverUrl: null,
+    coverAlt: null,
+    techs: ["Next.js", "TypeScript", "PostgreSQL", "Docker"],
+  },
+  {
+    id: "proj-2",
+    slug: "esports-hub",
+    title: "E-Sports Hub",
+    summary: "Full-stack E-Sports Hub platform.",
+    category: "FULLSTACK",
+    repoUrl: "https://github.com/yourusername/esports-hub",
+    liveUrl: null,
+    coverUrl: null,
+    coverAlt: null,
+    techs: ["React", "Node.js", "PostgreSQL", "Tailwind CSS"],
+  },
+  {
+    id: "proj-3",
+    slug: "onewadak-lk",
+    title: "onewadak.lk",
+    summary: "Sri Lankan local services marketplace concept.",
+    category: "CLOUD",
+    repoUrl: "https://github.com/yourusername/onewadak",
+    liveUrl: "https://onewadak.lk",
+    coverUrl: null,
+    coverAlt: null,
+    techs: ["Next.js", "TypeScript", "AWS S3", "PostgreSQL"],
+  },
+];
+
 const getCachedRecentActivity = unstable_cache(
   async () => getRecentActivity(6),
   ["home-recent-activity"],
@@ -199,24 +244,49 @@ const getCachedSkills = unstable_cache(
   { tags: [CACHE_TAGS.skills], revalidate: 60 }
 );
 
+const getCachedFeaturedProjects = unstable_cache(
+  async () => listFeaturedProjects(),
+  ["home-featured-projects"],
+  { tags: [CACHE_TAGS.projects], revalidate: 60 }
+);
+
 export default async function HomePage() {
   let profile = null;
   let educations: EducationItem[] = [];
   let recentActivity: RecentActivityItem[] = [];
   let skillCategories: SkillCategoryItem[] = [];
+  let featuredProjects: ProjectSummaryItem[] = [];
 
   try {
-    [profile, educations, recentActivity, skillCategories] = await Promise.all([
+    const [p, edu, act, sk, proj] = await Promise.all([
       getPublicProfile(),
       listEducations(),
       getCachedRecentActivity(),
       getCachedSkills(),
+      getCachedFeaturedProjects(),
     ]);
+    profile = p;
+    educations = edu;
+    recentActivity = act;
+    skillCategories = sk;
+    featuredProjects = proj.map((item) => ({
+      id: item.id,
+      slug: item.slug,
+      title: item.title,
+      summary: item.summary,
+      category: item.category,
+      repoUrl: item.repoUrl,
+      liveUrl: item.liveUrl,
+      coverUrl: item.coverMedia?.url ?? null,
+      coverAlt: item.coverMedia?.alt ?? null,
+      techs: item.techs.map((t) => t.name),
+    }));
   } catch {
     profile = null;
     educations = [];
     recentActivity = [];
     skillCategories = [];
+    featuredProjects = [];
   }
 
   return (
@@ -255,6 +325,11 @@ export default async function HomePage() {
           skillCategories.length > 0
             ? skillCategories
             : DEFAULT_SKILL_CATEGORIES
+        }
+      />
+      <ProjectsSection
+        projects={
+          featuredProjects.length > 0 ? featuredProjects : DEFAULT_PROJECTS
         }
       />
     </>
