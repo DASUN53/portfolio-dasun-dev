@@ -1,0 +1,453 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum ProjectCategory {
+  DEVOPS
+  CLOUD
+  FULLSTACK
+  COMPETITION
+  OTHER
+}
+
+enum MessageStatus {
+  UNREAD
+  READ
+  ARCHIVED
+}
+
+model AdminUser {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String     @map("password_hash")
+  name         String
+  lastLoginAt  DateTime?  @map("last_login_at")
+  failedLogins Int        @default(0) @map("failed_logins")
+  lockedUntil  DateTime?  @map("locked_until")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  uploads   Media[]
+  auditLogs AuditLog[]
+
+  @@map("admin_users")
+}
+
+model Media {
+  id           String   @id @default(cuid())
+  storageKey   String   @unique @map("storage_key")
+  url          String
+  mimeType     String   @map("mime_type")
+  sizeBytes    Int      @map("size_bytes")
+  width        Int?
+  height       Int?
+  alt          String?
+  uploadedById String?  @map("uploaded_by_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  uploadedBy AdminUser? @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  profileAvatars     Profile[]           @relation("ProfileAvatar")
+  profileCvs         Profile[]           @relation("ProfileCv")
+  projectCovers      Project[]           @relation("ProjectCover")
+  projectImages      ProjectImage[]
+  achievementImages  Achievement[]       @relation("AchievementImage")
+  certificationImage Certification[]     @relation("CertificationImage")
+  workshopImages     WorkshopImage[]
+  volunteeringImages VolunteeringImage[]
+  blogCovers         BlogPost[]          @relation("BlogCover")
+
+  @@index([uploadedById])
+  @@map("media")
+}
+
+model Profile {
+  id              String   @id @default(cuid())
+  fullName        String   @map("full_name")
+  headline        String
+  intro           String
+  aboutParagraphs String[] @map("about_paragraphs")
+  location        String
+  email           String
+  github          String
+  linkedin        String
+  avatarMediaId   String?  @map("avatar_media_id")
+  cvMediaId       String?  @map("cv_media_id")
+  openToWork      Boolean  @default(true) @map("open_to_work")
+  openToWorkText  String   @default("Open to internships & collaborations") @map("open_to_work_text")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  avatarMedia Media? @relation("ProfileAvatar", fields: [avatarMediaId], references: [id], onDelete: SetNull)
+  cvMedia     Media? @relation("ProfileCv", fields: [cvMediaId], references: [id], onDelete: SetNull)
+
+  @@index([avatarMediaId])
+  @@index([cvMediaId])
+  @@map("profiles")
+}
+
+model SocialLink {
+  id        String   @id @default(cuid())
+  label     String
+  url       String
+  icon      String
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([sortOrder])
+  @@map("social_links")
+}
+
+model SkillCategory {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  skills Skill[]
+
+  @@index([sortOrder])
+  @@map("skill_categories")
+}
+
+model Skill {
+  id         String   @id @default(cuid())
+  name       String
+  categoryId String   @map("category_id")
+  isLearning Boolean  @default(false) @map("is_learning")
+  iconKey    String?  @map("icon_key")
+  sortOrder  Int      @default(0) @map("sort_order")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  category SkillCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId])
+  @@index([sortOrder])
+  @@map("skills")
+}
+
+model Education {
+  id            String   @id @default(cuid())
+  institution   String
+  qualification String
+  startYear     String   @map("start_year")
+  endYear       String?  @map("end_year")
+  isCurrent     Boolean  @default(false) @map("is_current")
+  location      String
+  description   String
+  sortOrder     Int      @default(0) @map("sort_order")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@index([sortOrder])
+  @@map("educations")
+}
+
+model Project {
+  id           String          @id @default(cuid())
+  slug         String          @unique
+  title        String
+  summary      String
+  description  String
+  category     ProjectCategory @default(FULLSTACK)
+  status       ContentStatus   @default(DRAFT)
+  featured     Boolean         @default(false)
+  repoUrl      String?         @map("repo_url")
+  liveUrl      String?         @map("live_url")
+  coverMediaId String?         @map("cover_media_id")
+  startedAt    DateTime?       @map("started_at")
+  publishedAt  DateTime?       @map("published_at")
+  sortOrder    Int             @default(0) @map("sort_order")
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    DateTime        @updatedAt @map("updated_at")
+
+  coverMedia Media?         @relation("ProjectCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  techs      ProjectTech[]
+  images     ProjectImage[]
+
+  @@index([coverMediaId])
+  @@index([status, publishedAt])
+  @@index([featured, sortOrder])
+  @@map("projects")
+}
+
+model ProjectTech {
+  id        String   @id @default(cuid())
+  projectId String   @map("project_id")
+  name      String
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@map("project_techs")
+}
+
+model ProjectImage {
+  id        String   @id @default(cuid())
+  projectId String   @map("project_id")
+  mediaId   String   @map("media_id")
+  caption   String?
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  media   Media   @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([mediaId])
+  @@map("project_images")
+}
+
+model Achievement {
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  title        String
+  organization String
+  date         DateTime
+  description  String
+  awardDetails String?       @map("award_details")
+  imageMediaId String?       @map("image_media_id")
+  status       ContentStatus @default(DRAFT)
+  publishedAt  DateTime?     @map("published_at")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  imageMedia Media? @relation("AchievementImage", fields: [imageMediaId], references: [id], onDelete: SetNull)
+
+  @@index([imageMediaId])
+  @@index([status, publishedAt])
+  @@map("achievements")
+}
+
+model Certification {
+  id            String        @id @default(cuid())
+  slug          String        @unique
+  name          String
+  issuer        String
+  issueDate     DateTime      @map("issue_date")
+  expiryDate    DateTime?     @map("expiry_date")
+  credentialUrl String?       @map("credential_url")
+  imageMediaId  String?       @map("image_media_id")
+  status        ContentStatus @default(DRAFT)
+  publishedAt   DateTime?     @map("published_at")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  imageMedia Media? @relation("CertificationImage", fields: [imageMediaId], references: [id], onDelete: SetNull)
+
+  @@index([imageMediaId])
+  @@index([status, publishedAt])
+  @@map("certifications")
+}
+
+model Workshop {
+  id          String        @id @default(cuid())
+  slug        String        @unique
+  name        String
+  organizer   String
+  date        DateTime
+  location    String
+  topics      String[]
+  status      ContentStatus @default(DRAFT)
+  publishedAt DateTime?     @map("published_at")
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  images WorkshopImage[]
+
+  @@index([status, publishedAt])
+  @@map("workshops")
+}
+
+model WorkshopImage {
+  id         String   @id @default(cuid())
+  workshopId String   @map("workshop_id")
+  mediaId    String   @map("media_id")
+  caption    String?
+  sortOrder  Int      @default(0) @map("sort_order")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  workshop Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+  media    Media    @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@index([workshopId])
+  @@index([mediaId])
+  @@map("workshop_images")
+}
+
+model Volunteering {
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  activity     String
+  organization String
+  role         String
+  date         DateTime
+  description  String
+  status       ContentStatus @default(DRAFT)
+  publishedAt  DateTime?     @map("published_at")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  images VolunteeringImage[]
+
+  @@index([status, publishedAt])
+  @@map("volunteerings")
+}
+
+model VolunteeringImage {
+  id             String   @id @default(cuid())
+  volunteeringId String   @map("volunteering_id")
+  mediaId        String   @map("media_id")
+  caption        String?
+  sortOrder      Int      @default(0) @map("sort_order")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  volunteering Volunteering @relation(fields: [volunteeringId], references: [id], onDelete: Cascade)
+  media        Media        @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@index([volunteeringId])
+  @@index([mediaId])
+  @@map("volunteering_images")
+}
+
+model BlogCategory {
+  id        String     @id @default(cuid())
+  name      String     @unique
+  slug      String     @unique
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+
+  posts BlogPost[]
+
+  @@map("blog_categories")
+}
+
+model Tag {
+  id        String        @id @default(cuid())
+  name      String        @unique
+  slug      String        @unique
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+
+  posts BlogPostTag[]
+
+  @@map("tags")
+}
+
+model BlogPost {
+  id             String        @id @default(cuid())
+  slug           String        @unique
+  title          String
+  excerpt        String
+  content        String
+  coverMediaId   String?       @map("cover_media_id")
+  categoryId     String        @map("category_id")
+  status         ContentStatus @default(DRAFT)
+  featured       Boolean       @default(false)
+  readingMinutes Int           @default(1) @map("reading_minutes")
+  seoTitle       String?       @map("seo_title")
+  seoDescription String?       @map("seo_description")
+  publishedAt    DateTime?     @map("published_at")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  coverMedia Media?        @relation("BlogCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  category   BlogCategory  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  tags       BlogPostTag[]
+
+  @@index([coverMediaId])
+  @@index([categoryId])
+  @@index([status, publishedAt])
+  @@index([featured])
+  @@map("blog_posts")
+}
+
+model BlogPostTag {
+  postId    String   @map("post_id")
+  tagId     String   @map("tag_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  post BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag  Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+  @@index([postId])
+  @@index([tagId])
+  @@map("blog_post_tags")
+}
+
+model ContactMessage {
+  id             String        @id @default(cuid())
+  name           String
+  email          String
+  subject        String
+  body           String
+  status         MessageStatus @default(UNREAD)
+  ipHash         String        @map("ip_hash")
+  userAgent      String?       @map("user_agent")
+  emailDelivered Boolean       @default(true) @map("email_delivered")
+  emailError     String?       @map("email_error")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@map("contact_messages")
+}
+
+model SiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("site_settings")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  adminId   String?  @map("admin_id")
+  action    String
+  entity    String
+  entityId  String?  @map("entity_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  admin AdminUser? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([adminId])
+  @@index([entity, createdAt])
+  @@map("audit_logs")
+}
+
+model RateLimitEntry {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  count     Int      @default(0)
+  resetAt   DateTime @map("reset_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([resetAt])
+  @@map("rate_limit_entries")
+}
