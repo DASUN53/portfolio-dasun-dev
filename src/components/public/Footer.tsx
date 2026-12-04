@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 
 const FOOTER_LINKS = [
@@ -12,7 +13,11 @@ const FOOTER_LINKS = [
 ];
 
 export function Footer() {
-  const year = new Date().getFullYear();
+  const [year, setYear] = React.useState<number | null>(null);
+
+  React.useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
 
   return (
     <footer className="relative z-10 border-t border-border bg-bg/70 backdrop-blur-xs">
@@ -37,7 +42,7 @@ export function Footer() {
         </nav>
 
         <div className="flex items-center gap-3 font-mono text-xs text-text-2">
-          <span>© {year}</span>
+          <span>© {year ?? ""}</span>
           <span>·</span>
           <button
             type="button"

@@ -395,6 +395,18 @@ const DEFAULT_RECENT_BLOGS: BlogSummaryItem[] = [
   },
 ];
 
+const getCachedProfile = unstable_cache(
+  async () => getPublicProfile(),
+  ["home-profile"],
+  { tags: [CACHE_TAGS.profile], revalidate: 60 }
+);
+
+const getCachedEducations = unstable_cache(
+  async () => listEducations(),
+  ["home-educations"],
+  { tags: [CACHE_TAGS.profile], revalidate: 60 }
+);
+
 const getCachedRecentActivity = unstable_cache(
   async () => getRecentActivity(6),
   ["home-recent-activity"],
@@ -437,8 +449,8 @@ export default async function HomePage() {
 
   try {
     const [p, edu, act, sk, proj, jrny, blg] = await Promise.all([
-      getPublicProfile(),
-      listEducations(),
+      getCachedProfile(),
+      getCachedEducations(),
       getCachedRecentActivity(),
       getCachedSkills(),
       getCachedFeaturedProjects(),
