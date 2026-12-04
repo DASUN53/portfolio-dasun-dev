@@ -13,7 +13,7 @@ export function AboutSection({ paragraphs }: AboutSectionProps) {
   return (
     <section
       id="about"
-      className="relative mx-auto max-w-5xl px-6 pb-20 scroll-mt-24"
+      className="relative mx-auto max-w-5xl px-6 pb-6 scroll-mt-24"
     >
       <div className="relative flex gap-6 sm:gap-10">
         {/* Left rail: aligned with the 124px Hero avatar center */}
@@ -38,12 +38,12 @@ export function AboutSection({ paragraphs }: AboutSectionProps) {
           {/* Vertical line continuing down to the rounded bottom-left corner */}
           <div
             aria-hidden="true"
-            className="w-[1.5px] flex-1 bg-gradient-to-b from-silver/60 via-silver/45 to-silver/60 min-h-[140px]"
+            className="w-[1.5px] flex-1 bg-gradient-to-b from-silver/60 via-silver/45 to-silver/55 min-h-[120px]"
           />
         </div>
 
         {/* About Me Content */}
-        <div className="flex-1 pt-9 pb-14">
+        <div className="flex-1 pt-9 pb-8">
           {/* Title + left-to-right silver gradient rule */}
           <motion.div
             initial={prefersReduced ? false : { opacity: 0, y: 16 }}
@@ -87,14 +87,14 @@ export function AboutSection({ paragraphs }: AboutSectionProps) {
         </div>
       </div>
 
-      {/* Rounded bottom-left corner curving rightwards into the page */}
+      {/* Rounded bottom-left corner curving rightwards to the center */}
       <div
         aria-hidden="true"
-        className="pointer-events-none relative ml-[39.5px] sm:ml-[61.5px] h-7 w-[52%] max-w-md rounded-bl-3xl border-b-[1.5px] border-l-[1.5px] border-silver/50"
+        className="pointer-events-none relative ml-[39.25px] sm:ml-[61.25px] h-7 w-[calc(50%-39.25px)] sm:w-[calc(50%-61.25px)] rounded-bl-3xl border-b-[1.5px] border-l-[1.5px] border-silver/55"
         style={{
-          maskImage: "linear-gradient(to right, black 55%, transparent 100%)",
+          maskImage: "linear-gradient(to right, black 75%, transparent 100%)",
           WebkitMaskImage:
-            "linear-gradient(to right, black 55%, transparent 100%)",
+            "linear-gradient(to right, black 75%, transparent 100%)",
         }}
       />
     </section>
