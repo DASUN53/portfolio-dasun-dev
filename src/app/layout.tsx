@@ -16,10 +16,37 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
 export const metadata: Metadata = {
-  title: "Dasun.dev — Software, DevOps & Cloud Engineering",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Dasun.dev — Software, DevOps & Cloud Engineering",
+    template: "%s | Dasun.dev",
+  },
   description:
-    "Portfolio of Dasun, Software Engineering undergraduate interested in Software Engineering, DevOps, and Cloud Engineering.",
+    "Portfolio of Dasun, Software Engineering undergraduate at Sabaragamuwa University of Sri Lanka, focused on Software Engineering, DevOps, and Cloud Engineering.",
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: siteUrl,
+    siteName: "Dasun.dev",
+    title: "Dasun.dev — Software, DevOps & Cloud Engineering",
+    description:
+      "Full-stack software, DevOps automation, and cloud engineering portfolio.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Dasun.dev — Software, DevOps & Cloud Engineering",
+    description:
+      "Full-stack software, DevOps automation, and cloud engineering portfolio.",
+  },
+  alternates: {
+    canonical: "/",
+    types: {
+      "application/rss+xml": "/blogs/rss.xml",
+    },
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

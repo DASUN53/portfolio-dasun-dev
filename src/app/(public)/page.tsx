@@ -567,8 +567,28 @@ export default async function HomePage() {
     recentBlogs = [];
   }
 
+  const personJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: profile?.fullName ?? "Dasun",
+    url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+    sameAs: [
+      profile?.github ?? "https://github.com/yourusername",
+      profile?.linkedin ?? "https://linkedin.com/in/yourusername",
+    ],
+    jobTitle: "Software Engineering Undergraduate",
+    alumniOf: {
+      "@type": "CollegeOrUniversity",
+      name: "Sabaragamuwa University of Sri Lanka",
+    },
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+      />
       <HeroSection
         fullName={profile?.fullName ?? "Dasun"}
         headline={profile?.headline ?? "software · devops · cloud"}
