@@ -597,6 +597,8 @@ export default async function HomePage() {
           "Software Engineering undergraduate at Sabaragamuwa University of Sri Lanka, building full-stack software and exploring DevOps and cloud engineering."
         }
         githubUrl={profile?.github ?? "https://github.com/yourusername"}
+        email={profile?.email ?? "hello@yourdomain.dev"}
+        phone={process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "+94 77 000 0000"}
         avatarUrl={profile?.avatarMedia?.url ?? "/images/avatar.png"}
         openToWork={profile?.openToWork ?? true}
         openToWorkText={

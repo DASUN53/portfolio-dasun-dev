@@ -12,6 +12,8 @@ export interface HeroSectionProps {
   headline: string;
   intro: string;
   githubUrl: string;
+  email?: string;
+  phone?: string;
   avatarUrl: string;
   openToWork: boolean;
   openToWorkText: string;
@@ -27,6 +29,8 @@ export function HeroSection({
   headline,
   intro,
   githubUrl,
+  email,
+  phone,
   avatarUrl,
   openToWork,
   openToWorkText,
@@ -189,7 +193,7 @@ export function HeroSection({
 
           {/* Action Buttons with 80ms stagger */}
           <div ref={buttonsRef} className="relative mt-7 flex flex-wrap items-center gap-3">
-            <PetBot containerRef={buttonsRef} />
+            <PetBot containerRef={buttonsRef} email={email} phone={phone} />
             <motion.div
               initial={prefersReduced ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}

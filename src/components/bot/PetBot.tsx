@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { ArrowDown, Check, Copy, Mail, Phone, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RobotAvatar } from "./RobotAvatar";
 
@@ -10,6 +11,8 @@ const EMOTES = ["♥", "beep!", "hi!", "✨", "⚡"];
 
 export interface PetBotProps {
   containerRef: React.RefObject<HTMLDivElement | null>;
+  email?: string;
+  phone?: string;
 }
 
 function getHeroButtons(container: HTMLDivElement) {
@@ -61,7 +64,7 @@ function pickHeroButtonTarget(
   return { x, y };
 }
 
-export function PetBot({ containerRef }: PetBotProps) {
+export function PetBot({ containerRef, email, phone }: PetBotProps) {
   const [pos, setPos] = React.useState<{ x: number; y: number } | null>(null);
   const [duration, setDuration] = React.useState(0);
   const [walking, setWalking] = React.useState(false);
@@ -71,9 +74,14 @@ export function PetBot({ containerRef }: PetBotProps) {
   const [emote, setEmote] = React.useState<string | null>(null);
   const [jumping, setJumping] = React.useState(false);
   const [dying, setDying] = React.useState(false);
+  const [contactOpen, setContactOpen] = React.useState(false);
+  const [copiedField, setCopiedField] = React.useState<"email" | "phone" | null>(null);
 
   const posRef = React.useRef({ x: 20, y: -BOT_HEIGHT + 5 });
   const dragOffsetRef = React.useRef({ x: 0, y: 0, startX: 0, startY: 0, moved: false });
+  const longPressTimerRef = React.useRef<number | null>(null);
+  const longPressTriggeredRef = React.useRef(false);
+  const rootRef = React.useRef<HTMLDivElement | null>(null);
 
   const moveTo = React.useCallback(
     (target: { x: number; y: number }, ms: number) => {
@@ -108,9 +116,28 @@ export function PetBot({ containerRef }: PetBotProps) {
     };
   }, [containerRef]);
 
-  // Autonomous idle strolling when not dragging or dying
+  // Close contact popup on Escape or outside click
   React.useEffect(() => {
-    if (dragging || dying) return;
+    if (!contactOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setContactOpen(false);
+    };
+    const onDocDown = (e: PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+        setContactOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onDocDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onDocDown);
+    };
+  }, [contactOpen]);
+
+  // Autonomous idle strolling when not dragging, dying, or showing contact card
+  React.useEffect(() => {
+    if (dragging || dying || contactOpen) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return;
 
@@ -150,7 +177,7 @@ export function PetBot({ containerRef }: PetBotProps) {
       if (moveTimer) window.clearTimeout(moveTimer);
       if (arriveTimer) window.clearTimeout(arriveTimer);
     };
-  }, [containerRef, dragging, dying, moveTo]);
+  }, [containerRef, dragging, dying, contactOpen, moveTo]);
 
   // Drag with cursor
   React.useEffect(() => {
@@ -170,6 +197,10 @@ export function PetBot({ containerRef }: PetBotProps) {
         ) > 4
       ) {
         dragOffsetRef.current.moved = true;
+        if (longPressTimerRef.current) {
+          window.clearTimeout(longPressTimerRef.current);
+          longPressTimerRef.current = null;
+        }
       }
 
       if (Math.abs(nextX - posRef.current.x) > 1) {
@@ -180,7 +211,13 @@ export function PetBot({ containerRef }: PetBotProps) {
     };
 
     const onPointerUp = () => {
+      if (longPressTimerRef.current) {
+        window.clearTimeout(longPressTimerRef.current);
+        longPressTimerRef.current = null;
+      }
       setDragging(false);
+      if (longPressTriggeredRef.current) return;
+
       const container = containerRef.current;
       if (container) {
         const cx = posRef.current.x + BOT_WIDTH / 2;
@@ -245,7 +282,7 @@ export function PetBot({ containerRef }: PetBotProps) {
 
   const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     const container = containerRef.current;
-    if (!container) return;
+    if (!container || dying) return;
     e.preventDefault();
     const rect = container.getBoundingClientRect();
     dragOffsetRef.current = {
@@ -255,15 +292,42 @@ export function PetBot({ containerRef }: PetBotProps) {
       startY: e.clientY,
       moved: false,
     };
+    longPressTriggeredRef.current = false;
+    if (longPressTimerRef.current) window.clearTimeout(longPressTimerRef.current);
+    longPressTimerRef.current = window.setTimeout(() => {
+      if (!dragOffsetRef.current.moved) {
+        longPressTriggeredRef.current = true;
+        setDragging(false);
+        setWalking(false);
+        setWaving(true);
+        setEmote(null);
+        setContactOpen(true);
+      }
+    }, 480);
+
     setDuration(0);
     setWalking(false);
     setDragging(true);
+  };
+
+  const handleCopy = (field: "email" | "phone", value?: string) => {
+    if (!value) return;
+    navigator.clipboard?.writeText(value).catch(() => {});
+    setCopiedField(field);
+    window.setTimeout(() => setCopiedField(null), 1600);
+  };
+
+  const handleJumpToContact = () => {
+    setContactOpen(false);
+    setWaving(false);
+    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   if (!pos) return null;
 
   return (
     <div
+      ref={rootRef}
       data-pet-bot
       style={{
         left: 0,
@@ -273,18 +337,100 @@ export function PetBot({ containerRef }: PetBotProps) {
         transitionDuration: `${duration}ms`,
         transitionTimingFunction: "cubic-bezier(0.25, 0.8, 0.25, 1)",
       }}
-      className="pointer-events-none absolute z-20"
+      className="pointer-events-none absolute z-30"
     >
       <div className="relative flex flex-col items-center">
-        {emote && (
+        {contactOpen && (
+          <div
+            role="dialog"
+            aria-label="Quick contact"
+            className="pointer-events-auto absolute bottom-full mb-2 w-56 rounded-2xl border border-border-strong bg-surface/95 p-3 shadow-[var(--shadow-silver-pill)] backdrop-blur-md"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-text">Get in touch</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setContactOpen(false);
+                  setWaving(false);
+                }}
+                aria-label="Close contact card"
+                className="cursor-pointer rounded-full p-1 text-text-2 hover:bg-elevated hover:text-text"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            {email && (
+              <div className="mt-2 flex items-center justify-between gap-1.5 rounded-xl border border-border bg-surface-2 px-2.5 py-1.5">
+                <a
+                  href={`mailto:${email}`}
+                  className="inline-flex min-w-0 items-center gap-1.5 truncate text-[11px] text-silver hover:text-text"
+                >
+                  <Mail className="h-3 w-3 shrink-0 text-sky-400" />
+                  <span className="truncate">{email}</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => handleCopy("email", email)}
+                  aria-label="Copy email"
+                  className="cursor-pointer rounded p-1 text-text-2 hover:bg-elevated hover:text-text"
+                >
+                  {copiedField === "email" ? (
+                    <Check className="h-3 w-3 text-emerald-400" />
+                  ) : (
+                    <Copy className="h-3 w-3" />
+                  )}
+                </button>
+              </div>
+            )}
+
+            {phone && (
+              <div className="mt-1.5 flex items-center justify-between gap-1.5 rounded-xl border border-border bg-surface-2 px-2.5 py-1.5">
+                <a
+                  href={`tel:${phone.replace(/\s+/g, "")}`}
+                  className="inline-flex min-w-0 items-center gap-1.5 truncate text-[11px] text-silver hover:text-text"
+                >
+                  <Phone className="h-3 w-3 shrink-0 text-emerald-400" />
+                  <span className="truncate">{phone}</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => handleCopy("phone", phone)}
+                  aria-label="Copy phone number"
+                  className="cursor-pointer rounded p-1 text-text-2 hover:bg-elevated hover:text-text"
+                >
+                  {copiedField === "phone" ? (
+                    <Check className="h-3 w-3 text-emerald-400" />
+                  ) : (
+                    <Copy className="h-3 w-3" />
+                  )}
+                </button>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={handleJumpToContact}
+              className="mt-2 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-silver-btn px-3 py-1.5 text-[11px] font-medium text-[#090909] transition-opacity hover:opacity-90"
+            >
+              <span>Open Contact Form</span>
+              <ArrowDown className="h-3 w-3" />
+            </button>
+          </div>
+        )}
+
+        {emote && !contactOpen && (
           <span className="absolute -top-6 whitespace-nowrap rounded-full border border-sky-400/40 bg-surface/90 px-2 py-0.5 text-[10px] font-medium text-sky-300 shadow-sm backdrop-blur-sm">
             {emote}
           </span>
         )}
+
         <button
           type="button"
           onPointerDown={handlePointerDown}
-          aria-label="Drag or pet the little portfolio robot"
+          title="Click to pet · Drag to move · Long press to contact"
+          aria-label="Portfolio pet robot: click to pet, drag to move, or long press for quick contact"
           className={cn(
             "pointer-events-auto touch-none rounded-full p-0.5 transition-all duration-300 hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400",
             dragging ? "cursor-grabbing scale-110" : "cursor-grab",
@@ -294,7 +440,7 @@ export function PetBot({ containerRef }: PetBotProps) {
         >
           <RobotAvatar
             size="md"
-            mood={dying ? "dizzy" : emote || dragging ? "happy" : "idle"}
+            mood={dying ? "dizzy" : emote || dragging || contactOpen ? "happy" : "idle"}
             waving={waving}
             walking={walking}
             facing={facing}
