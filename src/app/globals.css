@@ -136,51 +136,68 @@ body {
 }
 
 @keyframes bot-step-l {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: rotate(18deg) translateY(-1px) scale(1.04);
   }
+
   50% {
     transform: rotate(-18deg) translateY(-3.5px) scale(0.95);
   }
 }
 
 @keyframes bot-step-r {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: rotate(-18deg) translateY(-3.5px) scale(0.95);
   }
+
   50% {
     transform: rotate(18deg) translateY(-1px) scale(1.04);
   }
 }
 
 @keyframes bot-arm-l {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: rotate(-14deg);
   }
+
   50% {
     transform: rotate(14deg);
   }
 }
 
 @keyframes bot-arm-r {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: rotate(14deg);
   }
+
   50% {
     transform: rotate(-14deg);
   }
 }
 
 @keyframes bot-walk-body {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0px) rotate(-1.5deg);
   }
+
   25% {
     transform: translateY(-2.2px) rotate(0deg);
   }
+
   50% {
     transform: translateY(0px) rotate(1.5deg);
   }
+
   75% {
     transform: translateY(-2.2px) rotate(0deg);
   }
