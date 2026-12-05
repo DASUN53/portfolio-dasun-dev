@@ -70,6 +70,7 @@ body {
 }
 
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+
   html.custom-cursor-enabled,
   html.custom-cursor-enabled * {
     cursor: none !important;
@@ -79,42 +80,56 @@ body {
 .thin-scrollbar::-webkit-scrollbar {
   width: 4px;
 }
+
 .thin-scrollbar::-webkit-scrollbar-track {
   background: transparent;
 }
+
 .thin-scrollbar::-webkit-scrollbar-thumb {
   background: #303030;
   border-radius: 9999px;
 }
+
 .thin-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #bfc4ce;
 }
 
 @keyframes bot-float {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0px);
   }
+
   50% {
     transform: translateY(-3px);
   }
 }
 
 @keyframes bot-blink {
-  0%, 92%, 100% {
+
+  0%,
+  92%,
+  100% {
     transform: scaleY(1);
   }
+
   96% {
     transform: scaleY(0.12);
   }
 }
 
 @keyframes bot-wave {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: rotate(0deg);
   }
+
   25% {
     transform: rotate(-18deg);
   }
+
   75% {
     transform: rotate(12deg);
   }
@@ -133,6 +148,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .bot-float,
   .bot-blink,
   .bot-wave {
