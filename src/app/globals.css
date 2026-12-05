@@ -70,6 +70,7 @@ body {
 }
 
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+
   html.custom-cursor-enabled,
   html.custom-cursor-enabled * {
     cursor: none !important;
@@ -79,13 +80,154 @@ body {
 .thin-scrollbar::-webkit-scrollbar {
   width: 4px;
 }
+
 .thin-scrollbar::-webkit-scrollbar-track {
   background: transparent;
 }
+
 .thin-scrollbar::-webkit-scrollbar-thumb {
   background: #303030;
   border-radius: 9999px;
 }
+
 .thin-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #bfc4ce;
+}
+
+@keyframes bot-float {
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes bot-blink {
+
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  96% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes bot-wave {
+
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  25% {
+    transform: rotate(-18deg);
+  }
+
+  75% {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes bot-step-l {
+  0%, 100% {
+    transform: rotate(18deg) translateY(-1px) scale(1.04);
+  }
+  50% {
+    transform: rotate(-18deg) translateY(-3.5px) scale(0.95);
+  }
+}
+
+@keyframes bot-step-r {
+  0%, 100% {
+    transform: rotate(-18deg) translateY(-3.5px) scale(0.95);
+  }
+  50% {
+    transform: rotate(18deg) translateY(-1px) scale(1.04);
+  }
+}
+
+@keyframes bot-arm-l {
+  0%, 100% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes bot-arm-r {
+  0%, 100% {
+    transform: rotate(14deg);
+  }
+  50% {
+    transform: rotate(-14deg);
+  }
+}
+
+@keyframes bot-walk-body {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1.5deg);
+  }
+  25% {
+    transform: translateY(-2.2px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(0px) rotate(1.5deg);
+  }
+  75% {
+    transform: translateY(-2.2px) rotate(0deg);
+  }
+}
+
+.bot-float {
+  animation: bot-float 3.2s ease-in-out infinite;
+}
+
+.bot-blink {
+  animation: bot-blink 4.5s ease-in-out infinite;
+}
+
+.bot-wave {
+  animation: bot-wave 0.7s ease-in-out infinite;
+}
+
+.bot-step-l {
+  animation: bot-step-l 0.44s ease-in-out infinite;
+}
+
+.bot-step-r {
+  animation: bot-step-r 0.44s ease-in-out infinite;
+}
+
+.bot-arm-l {
+  animation: bot-arm-l 0.44s ease-in-out infinite;
+}
+
+.bot-arm-r {
+  animation: bot-arm-r 0.44s ease-in-out infinite;
+}
+
+.bot-walk-body {
+  animation: bot-walk-body 0.44s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .bot-float,
+  .bot-blink,
+  .bot-wave,
+  .bot-step-l,
+  .bot-step-r,
+  .bot-arm-l,
+  .bot-arm-r,
+  .bot-walk-body {
+    animation: none;
+  }
 }
