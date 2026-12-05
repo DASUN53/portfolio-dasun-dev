@@ -64,7 +64,7 @@ function pickHeroButtonTarget(
   return { x, y };
 }
 
-export function PetBot({ containerRef, email, phone }: PetBotProps) {
+export function PetBot({ containerRef, email, phone = "+94 77 000 0000" }: PetBotProps) {
   const [pos, setPos] = React.useState<{ x: number; y: number } | null>(null);
   const [duration, setDuration] = React.useState(0);
   const [walking, setWalking] = React.useState(false);

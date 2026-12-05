@@ -10,10 +10,10 @@ export interface BinaryFieldProps {
   reducedEffects?: boolean;
 }
 
-const DIM_COLOR = "#1a1a1a";
+const DIM_COLOR = "#121212";
 const GREEN_DIGIT = [79, 143, 108] as const; // #4F8F6C
 const GREEN_BRIGHT = [127, 214, 164] as const; // #7FD6A4
-const DIM_RGB = [26, 26, 26] as const; // #1a1a1a
+const DIM_RGB = [18, 18, 18] as const; // #121212
 
 function mixRgb(
   a: readonly [number, number, number],
@@ -41,7 +41,7 @@ function mulberry32(seed: number) {
 }
 
 export function BinaryField({
-  radius = 300,
+  radius = 180,
   cellWidth = 19.4,
   cellHeight = 26,
   intensity = 1,
