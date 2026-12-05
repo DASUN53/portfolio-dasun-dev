@@ -4,7 +4,8 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { RobotAvatar } from "./RobotAvatar";
 
-const BOT_SIZE = 44;
+const BOT_WIDTH = 48;
+const BOT_HEIGHT = 56;
 const EMOTES = ["♥", "beep!", "hi!", "✨", "⚡"];
 
 export interface PetBotProps {
@@ -19,12 +20,12 @@ function getHeroButtons(container: HTMLDivElement) {
 
 function snapToNearestButton(container: HTMLDivElement, rawX: number) {
   const buttons = getHeroButtons(container);
-  if (buttons.length === 0) return { x: rawX, y: -BOT_SIZE + 7 };
+  if (buttons.length === 0) return { x: rawX, y: -BOT_HEIGHT + 5 };
 
   let best = buttons[0];
   let bestDist = Infinity;
   for (const btn of buttons) {
-    const center = btn.offsetLeft + btn.offsetWidth / 2 - BOT_SIZE / 2;
+    const center = btn.offsetLeft + btn.offsetWidth / 2 - BOT_WIDTH / 2;
     const d = Math.abs(rawX - center);
     if (d < bestDist) {
       bestDist = d;
@@ -33,10 +34,10 @@ function snapToNearestButton(container: HTMLDivElement, rawX: number) {
   }
 
   const minX = best.offsetLeft + 8;
-  const maxX = Math.max(minX, best.offsetLeft + best.offsetWidth - BOT_SIZE - 8);
+  const maxX = Math.max(minX, best.offsetLeft + best.offsetWidth - BOT_WIDTH - 8);
   return {
     x: Math.min(maxX, Math.max(minX, rawX)),
-    y: best.offsetTop - BOT_SIZE + 7,
+    y: best.offsetTop - BOT_HEIGHT + 5,
   };
 }
 
@@ -50,9 +51,9 @@ function pickHeroButtonTarget(
 
   const btn = buttons[Math.floor(Math.random() * buttons.length)];
   const minX = btn.offsetLeft + 10;
-  const maxX = Math.max(minX, btn.offsetLeft + btn.offsetWidth - BOT_SIZE - 10);
+  const maxX = Math.max(minX, btn.offsetLeft + btn.offsetWidth - BOT_WIDTH - 10);
   const x = minX + Math.random() * (maxX - minX);
-  const y = btn.offsetTop - BOT_SIZE + 7;
+  const y = btn.offsetTop - BOT_HEIGHT + 5;
 
   if (Math.hypot(x - currentX, y - currentY) < 18) {
     return { x: maxX, y };
@@ -71,7 +72,7 @@ export function PetBot({ containerRef }: PetBotProps) {
   const [jumping, setJumping] = React.useState(false);
   const [dying, setDying] = React.useState(false);
 
-  const posRef = React.useRef({ x: 20, y: -BOT_SIZE + 7 });
+  const posRef = React.useRef({ x: 20, y: -BOT_HEIGHT + 5 });
   const dragOffsetRef = React.useRef({ x: 0, y: 0, startX: 0, startY: 0, moved: false });
 
   const moveTo = React.useCallback(
@@ -96,7 +97,7 @@ export function PetBot({ containerRef }: PetBotProps) {
 
     const firstBtn = getHeroButtons(container)[0];
     const initX = firstBtn ? firstBtn.offsetLeft + 18 : 20;
-    const initY = firstBtn ? firstBtn.offsetTop - BOT_SIZE + 7 : -BOT_SIZE + 7;
+    const initY = firstBtn ? firstBtn.offsetTop - BOT_HEIGHT + 5 : -BOT_HEIGHT + 5;
 
     posRef.current = { x: initX, y: initY };
     const raf = window.requestAnimationFrame(() => setPos({ x: initX, y: initY }));
@@ -182,25 +183,25 @@ export function PetBot({ containerRef }: PetBotProps) {
       setDragging(false);
       const container = containerRef.current;
       if (container) {
-        const cx = posRef.current.x + BOT_SIZE / 2;
+        const cx = posRef.current.x + BOT_WIDTH / 2;
         const cy = posRef.current.y;
-        const overButton = getHeroButtons(container).some((btn) => {
+        const overOrAboveButton = getHeroButtons(container).some((btn) => {
           const inX = cx >= btn.offsetLeft - 8 && cx <= btn.offsetLeft + btn.offsetWidth + 8;
-          const inY = Math.abs(cy - (btn.offsetTop - BOT_SIZE + 7)) <= 46;
-          return inX && inY;
+          const inOrAboveY = cy <= btn.offsetTop - BOT_HEIGHT + 45;
+          return inX && inOrAboveY;
         });
 
-        if (!overButton && dragOffsetRef.current.moved) {
+        if (!overOrAboveButton && dragOffsetRef.current.moved) {
           setDying(true);
           setEmote("x_x");
-          moveTo({ x: posRef.current.x, y: posRef.current.y + 85 }, 420);
-          window.setTimeout(() => setWalking(false), 420);
+          moveTo({ x: posRef.current.x, y: posRef.current.y + 85 }, 750);
+          setWalking(false);
 
           window.setTimeout(() => {
             const firstBtn = getHeroButtons(container)[0];
             const spawn = {
               x: firstBtn ? firstBtn.offsetLeft + 18 : 20,
-              y: firstBtn ? firstBtn.offsetTop - BOT_SIZE + 7 : -BOT_SIZE + 7,
+              y: firstBtn ? firstBtn.offsetTop - BOT_HEIGHT + 5 : -BOT_HEIGHT + 5,
             };
             setDying(false);
             setDuration(0);
@@ -212,13 +213,15 @@ export function PetBot({ containerRef }: PetBotProps) {
               setWaving(false);
               setEmote(null);
             }, 1400);
-          }, 1050);
+          }, 1350);
           return;
         }
 
         const snapped = snapToNearestButton(container, posRef.current.x);
-        moveTo(snapped, 260);
-        window.setTimeout(() => setWalking(false), 260);
+        const dropDist = Math.abs(snapped.y - posRef.current.y);
+        const dropMs = Math.round(Math.min(1100, Math.max(520, dropDist * 3.5)));
+        moveTo(snapped, dropMs);
+        setWalking(false);
       }
       if (!dragOffsetRef.current.moved) {
         setJumping(true);
@@ -295,7 +298,7 @@ export function PetBot({ containerRef }: PetBotProps) {
             waving={waving}
             walking={walking}
             facing={facing}
-            className="h-11 w-11 drop-shadow-[0_4px_10px_rgba(96,165,250,0.35)]"
+            className="h-14 w-12 drop-shadow-[0_4px_12px_rgba(56,189,248,0.38)]"
           />
         </button>
       </div>
