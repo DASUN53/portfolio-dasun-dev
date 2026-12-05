@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none">
+  <rect
+    x="4"
+    y="4"
+    width="72"
+    height="72"
+    rx="20"
+    fill="#121212"
+    stroke="#BFC4CE"
+    stroke-opacity="0.45"
+    stroke-width="1.5"
+  />
+  <path
+    d="M25 25h13c8.837 0 16 6.716 16 15s-7.163 15-16 15H25V25z"
+    stroke="#FFFFFF"
+    stroke-width="3"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M32 33h6c4.418 0 8 3.134 8 7s-3.582 7-8 7h-6V33z"
+    fill="#BFC4CE"
+    fill-opacity="0.28"
+  />
+</svg>

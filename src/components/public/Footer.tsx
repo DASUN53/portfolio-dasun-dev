@@ -1,7 +1,11 @@
 "use client";
 
-import * as React from "react";
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
+
+const emptySubscribe = () => () => {};
+const getYearSnapshot = () => new Date().getFullYear();
+const getYearServerSnapshot = () => 2026;
 
 const FOOTER_LINKS = [
   { label: "Home", href: "/#home" },
@@ -13,11 +17,11 @@ const FOOTER_LINKS = [
 ];
 
 export function Footer() {
-  const [year, setYear] = React.useState<number | null>(null);
-
-  React.useEffect(() => {
-    setYear(new Date().getFullYear());
-  }, []);
+  const year = useSyncExternalStore(
+    emptySubscribe,
+    getYearSnapshot,
+    getYearServerSnapshot
+  );
 
   return (
     <footer className="relative z-10 border-t border-border bg-bg/70 backdrop-blur-xs">
@@ -29,7 +33,10 @@ export function Footer() {
           dasun<span className="text-silver">.dev</span>
         </Link>
 
-        <nav aria-label="Footer navigation" className="flex flex-wrap items-center justify-center gap-5">
+        <nav
+          aria-label="Footer navigation"
+          className="flex flex-wrap items-center justify-center gap-5"
+        >
           {FOOTER_LINKS.map((link) => (
             <Link
               key={link.label}
@@ -42,7 +49,7 @@ export function Footer() {
         </nav>
 
         <div className="flex items-center gap-3 font-mono text-xs text-text-2">
-          <span suppressHydrationWarning>{year ? `© ${year}` : "©"}</span>
+          <span>© {year}</span>
           <span>·</span>
           <button
             type="button"
